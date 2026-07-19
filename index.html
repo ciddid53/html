@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>OpenCode Web - 开源 Web AI 智能代码编辑器 & Agent 工作台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+
+<meta name="theme-color" content="#020618">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  </head>
+  <body>
+    <div id="root"></div>
+  <script type="module">
+    // 运行时把 app.part1..N.js 按顺序拉取、拼接为完整 bundle，再作为 module 执行。
+    // 这样源码可被拆成多个小文件（每片 ~150KB）单独编辑，功能与原单文件完全一致。
+    const N = 8;
+    const chunks = [];
+    try {
+      for (let i = 1; i <= N; i++) {
+        const res = await fetch(`./app.part${i}.js`, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('无法加载 app.part' + i + '.js (' + res.status + ')');
+        chunks.push(await res.text());
+      }
+      const code = chunks.join('');
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      await import(url);
+    } catch (e) {
+      console.error('[OpenCode] 分片加载/合并失败:', e);
+      const root = document.getElementById('root');
+      if (root) root.innerHTML = '<pre style="color:#f87171;padding:16px;white-space:pre-wrap">分片加载失败：' + (e && e.message) + '\n请通过本地 http server 运行（见 README）。</pre>';
+    }
+  </script>
+  </body>
+</html>
